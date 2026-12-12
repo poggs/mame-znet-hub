@@ -23,7 +23,7 @@ class Hub:
     def remove(self, station):
         if station in self.stations:
             self.stations.remove(station)
-            self.log("Station %s disconnected, %d stations connected" % (station, len(self.stations)))
+            self.log("%s disconnected, %d stations connected" % (station, len(self.stations)))
         try:
             station.writer.close()
         except Exception:

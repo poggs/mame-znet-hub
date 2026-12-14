@@ -1,7 +1,7 @@
 import asyncio
 import struct
 
-from constants import MAX_FRAME_SIZE
+from constants import MAX_FRAME_SIZE, SPEED_FAST, SPEED_SLOW
 
 
 class Station:
@@ -14,6 +14,18 @@ class Station:
         self.address = None
         self.last_traffic = 0.0
         self.waking = False
+        self.speed = None
+
+    def hears(self, speed):
+        """Whether this station would hear a frame sent at the given speed.
+
+        A station whose speed isn't known yet, since it hasn't sent anything
+        or has only sent boot frames, hears everything so it can work out the
+        speed of the cable.
+        """
+        if self.speed is None or speed not in (SPEED_FAST, SPEED_SLOW):
+            return True
+        return speed == self.speed
 
     def __str__(self):
         if self.address is None:

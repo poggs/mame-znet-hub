@@ -14,6 +14,11 @@ frame not addressed to it will simply discard it.
 Passing '--switch' will make the hub act as a switch, sending non-broadcast
 frames to a connection, whilst still sending broadcasts to every connection.
 
+Each frame carries the speed it was sent at (FAST or SLOW).  Stations are not
+sent frames sent at the other speed.  The hub learns the speed used by each
+station by looking at the last frame sent.  This can be disabled with the
+flag '--any-speed'.
+
 Passing '--wake' makes the hub send a small broadcast frame to any station
 that has had no traffic for a few seconds, on that station's connection
 only.  A station whose Znet speed is set to AUTO listens for traffic before
@@ -39,6 +44,8 @@ def main():
                    help="act as a switch, delivering frames only to their addressed station")
     p.add_argument("--echo", action="store_true", help="also send each frame back to its sender")
     p.add_argument("--drop-bad", action="store_true", help="drop frames with a bad FCS")
+    p.add_argument("--any-speed", action="store_true",
+                   help="forward frames to stations set to the other speed too")
     p.add_argument("--hexdump", action="store_true", help="log the bytes of every frame")
     p.add_argument("--wake", type=float, nargs="?", const=WAKE_INTERVAL, default=0.0, metavar="SECONDS",
                    help="send a wake frame to stations with no traffic for SECONDS (default %g), "

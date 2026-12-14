@@ -1,8 +1,8 @@
 import asyncio
 import datetime
 
-from decoder import describe, hexdump
-from constants import WAKE_FRAME
+from decoder import SPEEDS, describe, hexdump
+from constants import SPEED_FAST, SPEED_SLOW, WAKE_FRAME
 from fcs import fcs_ok, fcs_x25
 from station import Station
 
@@ -40,6 +40,15 @@ class Hub:
                 sender.address = frame[5]
                 self.log("Learned station %02X from %s" % (sender.address, sender.name))
 
+        # Learn the station's speed from the speed value in the last frame
+        # and if it's BOOT, then don't record anything
+        speed = frame[3] if len(frame) >= 4 else None
+        if speed is not None:
+            new_speed = speed if speed in (SPEED_FAST, SPEED_SLOW) else None
+            if sender.speed != new_speed:
+                sender.speed = new_speed
+                self.log("%s observed-speed=%s" % (sender, SPEEDS[new_speed] if new_speed else "unknown"))
+
         if self.args.drop_bad and not fcs_ok(frame):
             self.log("%s -> dropped: %s" % (sender, describe(frame)))
             return
@@ -49,6 +58,10 @@ class Hub:
             known = [s for s in targets if s.address == frame[0]]
             if known:
                 targets = known
+
+        if not self.args.any_speed:
+            heard = [s for s in targets if s.hears(speed)]
+            targets = heard
 
         self.log("%s -> %d: %s" % (sender, len(targets), describe(frame)))
         if self.args.hexdump:

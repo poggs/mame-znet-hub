@@ -1,6 +1,7 @@
+from constants import SPEED_BOOT, SPEED_FAST, SPEED_SLOW
 from fcs import fcs_ok
 
-SPEEDS = {0xFD: "FAST", 0xFE: "SLOW", 0xFF: "BOOT"}
+SPEEDS = {SPEED_FAST: "FAST", SPEED_SLOW: "SLOW", SPEED_BOOT: "BOOT"}
 
 def describe(frame):
     """Describe a Znet frame in a single line"""

@@ -22,7 +22,7 @@ flag '--any-speed'.
 Passing '--wake' makes the hub send a small broadcast frame to any station
 that has had no traffic for a few seconds, on that station's connection
 only.  A station whose Znet speed is set to AUTO listens for traffic before
-it transmits, and otherwise waits for ever at the RM Netbios Emulator
+it transmits, and otherwise waits forever at the RM NetBIOS Emulator
 banner on a quiet network.
 
 MAME will reconnect to the hub when it requires to send a frame, so the

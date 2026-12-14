@@ -21,8 +21,8 @@ def describe(frame):
         parts.append("src=0x%02X port=0x%02X %s" % (body[5], body[6], ztype))
         if body[6] == 0x05:
             parts.append("(boot)")
-    parts.append("%d bytes" % len(frame))
-    parts.append("FCS ok" if fcs_ok(frame) else "FCS BAD")
+    parts.append("bytes=%d" % len(frame))
+    parts.append("fcs=ok" if fcs_ok(frame) else "fcs=bad")
     return " ".join(parts)
 
 

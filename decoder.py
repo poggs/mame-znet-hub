@@ -1,11 +1,12 @@
 from fcs import fcs_ok
 
+SPEEDS = {0xFD: "FAST", 0xFE: "SLOW", 0xFF: "BOOT"}
 
 def describe(frame):
     """Describe a Znet frame in a single line"""
 
     # Layout as decoded from the BIOS ZEND/ZEP drivers:
-    #     dest | length (2 bytes, low first) | FE/FF | 01 | src | port | type | data | FCS
+    #     dest | length (2 bytes, low first) | speed | 01 | src | port | type | data | FCS
     # ZEP types: 0 data, 1 echo request, 2 echo reply.
     # """
 
@@ -13,6 +14,8 @@ def describe(frame):
     parts = ["dest=0x%02X" % body[0]] if body else []
     if len(body) >= 3:
         parts.append("len=0x%04X" % (body[1] | (body[2] << 8)))
+    if len(body) >= 4:
+        parts.append("speed=%s" % SPEEDS.get(body[3], "0x%02X?" % body[3]))
     if len(body) >= 8 and body[4] == 0x01:
         ztype = {0: "data", 1: "echo", 2: "echo-reply"}.get(body[7], "type%02X" % body[7])
         parts.append("src=0x%02X port=0x%02X %s" % (body[5], body[6], ztype))
